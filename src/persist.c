@@ -47,6 +47,9 @@ static dr_t dr_acf_spd;
 static dr_t dr_acf_alt;
 static dr_t dr_eng_running;
 static dr_t dr_eng_thro;
+static dr_t dr_pitch_trim;
+static dr_t dr_aileron_trim;
+static dr_t dr_rudder_trim;
 
 // ...and the values for those datarefs
 static double acf_lat;
@@ -56,6 +59,9 @@ static float acf_spd_mps;
 static float acf_alt_ft;
 static int eng_running;
 static float eng_thro;
+static double pitch_trim;
+static double aileron_trim;
+static double rudder_trim;
 
 /*
  * Window stuff if we have to prompt.
@@ -99,6 +105,9 @@ static float persist_fl_ref(float elapsed_me, float elapsed_time, int counter, v
 	conf_set_f(persist_conf, "location/alt", dr_getf(&dr_acf_alt));
 	conf_set_i(persist_conf, "engine/running", dr_getf(&dr_eng_running));
 	conf_set_f(persist_conf, "engine/throttle", dr_getf(&dr_eng_thro));
+	conf_set_d(persist_conf, "controls/aileron_trim", dr_getf(&dr_aileron_trim));
+	conf_set_d(persist_conf, "controls/elevator_trim", dr_getf(&dr_pitch_trim));
+	conf_set_d(persist_conf, "controls/rudder_trim", dr_getf(&dr_rudder_trim));
 
 	conf_write_file(persist_conf, persist_fp);
 	return UPDATE_RATE_SEC;
@@ -135,6 +144,10 @@ static void persist_load_save(void) {
 	if (tmp_pk_brake > 0.5) {
 		XPLMCommandOnce(cmd_find("sim/flight_controls/brakes_toggle_max"));
 	}
+
+	dr_setf(&dr_aileron_trim, aileron_trim);
+	dr_setf(&dr_pitch_trim, pitch_trim);
+	dr_setf(&dr_rudder_trim, rudder_trim);
 }
 
 // Start the flight loop that constantly updates the current position
@@ -272,6 +285,9 @@ static void persist_begin(void) {
 		conf_get_f(persist_conf, "location/alt", &acf_alt_ft);
 		conf_get_i(persist_conf, "engine/running", &eng_running);
 		conf_get_f(persist_conf, "engine/throttle", &eng_thro);
+		conf_get_d(persist_conf, "controls/aileron_trim", &aileron_trim);
+		conf_get_d(persist_conf, "controls/elevator_trim", &pitch_trim);
+		conf_get_d(persist_conf, "controls/rudder_trim", &rudder_trim);
 
 		dist_to_save = MET2NM(
 			gc_distance(GEO_POS2(acf_lat, acf_lon), GEO_POS2(dr_getf(&dr_acf_lat), dr_getf(&dr_acf_lon))));
@@ -351,6 +367,9 @@ void persist_on_load(void) {
 	dr_find(&dr_acf_alt, "sim/flightmodel/position/elevation");
 	dr_find(&dr_eng_running, "sim/flightmodel/engine/ENGN_running");
 	dr_find(&dr_eng_thro, "sim/flightmodel/engine/ENGN_thro");
+	dr_find(&dr_pitch_trim, "sim/cockpit2/controls/aileron_trim");
+	dr_find(&dr_aileron_trim, "sim/cockpit2/controls/elevator_trim");
+	dr_find(&dr_rudder_trim, "sim/cockpit2/controls/rudder_trim");
 
 	persist_begin();
 }
